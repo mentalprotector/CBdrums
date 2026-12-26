@@ -6,7 +6,7 @@
 
 A VST3 instrument for MIDI drums. Start with one of seven kits, dial in the attack with the close mics, then bring up **Near Room** and **Far Room** for depth.
 
-> **0.1.4 · Source only**  
+> **[↓ Download CBdrums 0.1.4](https://cbdrums.94.140.224.220.sslip.io/)** · Prebuilt plugin via torrent or magnet  
 > Bring your own compatible NCW samples. Samples and reverb impulses are separate from the code.
 
 ## ♥ Inside the kit
