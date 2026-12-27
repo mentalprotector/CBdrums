@@ -17,7 +17,14 @@ public:
     Engine engine;
     Plugin(): AudioProcessor(buses()) {
         auto path=location().loadFileAsString().trim();
-        if(File::isAbsolutePath(path)) engine.loader.load(File(path));
+        auto library=File::isAbsolutePath(path)?File(path):File();
+       #if JUCE_WINDOWS || JUCE_MAC
+        if(!library.isDirectory()) {
+            auto installed=Impulse::installedLibrary();
+            if(installed.getChildFile("Instruments").isDirectory()) library=installed;
+        }
+       #endif
+        if(library!=File()) engine.loader.load(library);
     }
     void select(File root) {
         engine.loader.load(root,true,location());
@@ -67,11 +74,19 @@ public:
         if(!xml||!xml->hasTagName("CBdrums")||xml->getIntAttribute("version")!=1) return;
         engine.s.state(*xml,true);
         engine.groups.restore(*xml);
-        engine.impulse().select(xml->getStringAttribute("irFile"),xml->getBoolAttribute("convolution"),engine.s.strip[14]);
         auto path=xml->getStringAttribute("path");
         auto previous=engine.loader.path();
         auto root=File::isAbsolutePath(path)?File(path):previous;
         engine.loader.load(root,false,{},previous);
+        auto ir=xml->getStringAttribute("irFile");
+        if(Impulse::isCapture(ir)&&(!File::isAbsolutePath(ir)||!File(ir).existsAsFile())) {
+            auto profile=Impulse::profileOf(ir);
+            auto file=Impulse::factoryResponse(root,getSampleRate(),profile);
+            if(!file.existsAsFile()&&previous!=root)
+                file=Impulse::factoryResponse(previous,getSampleRate(),profile);
+            if(file.existsAsFile()) ir=file.getFullPathName();
+        }
+        engine.impulse().select(ir,xml->getBoolAttribute("convolution"),engine.s.strip[14]);
     }
 };
 }

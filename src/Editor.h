@@ -87,12 +87,16 @@ class Editor final : public AudioProcessorEditor, private Timer {
     void toggle(Graphics& g,Box b,String name,Param& v,Action after={}) {
         button(g,b,name,[&v,after]{v.set(v>.5f?0:1);if(after)after();},v>.5f);
     }
-    void menu(StringArray items,int current,Choice choose) {
+    static auto popupStyle() {
         auto menuStyle=std::make_shared<LookAndFeel_V4>();
         menuStyle->setColour(PopupMenu::backgroundColourId,paper);
         menuStyle->setColour(PopupMenu::textColourId,ink);
         menuStyle->setColour(PopupMenu::highlightedBackgroundColourId,pink);
         menuStyle->setColour(PopupMenu::highlightedTextColourId,ink);
+        return menuStyle;
+    }
+    void menu(StringArray items,int current,Choice choose) {
+        auto menuStyle=popupStyle();
         PopupMenu m;
         m.setLookAndFeel(menuStyle.get());
         for(int i=0;i<items.size();++i) m.addItem(i+1,items[i],true,i==current);
@@ -620,6 +624,7 @@ class Editor final : public AudioProcessorEditor, private Timer {
         }
         label(g,{18,564,600,24},"Click a kit piece to audition. Double-click a slider to reset.",12,Justification::centredLeft,cream);
     }
+    #include "UserPresets.inc"
     #include "SampleEditors.inc"
     #include "WaveEditor.inc"
     #include "Factory.inc"
@@ -659,9 +664,10 @@ public:
         search.setVisible(tab==4&&bank&&bank->cat);
         plate(g,{0,71,636,29},ink);
         brand(g);
-        if(tab==1) label(g,{167,71,205,29},String(channels[channel])+"   /   FX",14,Justification::centredLeft,pink);
+        button(g,{165,75,105,21},"User Presets   v",[this]{presetMenu();});
+        if(tab==1) label(g,{275,71,100,29},String(channels[channel])+"   /   FX",14,Justification::centredLeft,pink);
         else if(tab>=4&&tab<=6)
-            label(g,{173,71,451,29},String(names[arts[mapArt].piece])+"   /   "+arts[mapArt].name,14,Justification::centredRight,pink);
+            label(g,{275,71,349,29},String(names[arts[mapArt].piece])+"   /   "+arts[mapArt].name,14,Justification::centredRight,pink);
         if(tab==0)kit(g);
         if(tab==1)mixer(g);
         if(tab==2)humanize(g);
@@ -685,6 +691,7 @@ public:
         else if(engine.impulse().status==3) status="IR unavailable";
         else if(engine.impulse().status==1) status="Loading IR...";
         else status="Library...";
+        if(presetNoticeUntil>Time::getMillisecondCounterHiRes()) status=presetNotice;
         if(drag.value)status=drag.label+"  "+String(float(*drag.value)*(drag.label=="Mix %"?100:1),2);
         g.setColour(ink);g.fillRect(0,589,636,22);
         for(int i=0;i<8;++i) {

@@ -54,6 +54,7 @@ struct Param {
     void reset() { set(initial); }
     operator float() const { return value.load(std::memory_order_relaxed); }
 };
+enum class PresetScope { Full, Kit, Mix, FX };
 struct Settings {
     Param drum[Pieces][DrumCount], strip[16][StripCount], global[GlobalCount], note[N], saved[N];
     std::atomic<int> model[Pieces]{}; // 0 auto, -1 none, otherwise stable model ID
@@ -92,24 +93,35 @@ struct Settings {
             c[Send].init(n==14?.4f:.2f); c[Verb].init(n==14?1:0);
         }
     }
-    void state(XmlElement& xml,bool read) {
+    void state(XmlElement& xml,bool read,PresetScope scope=PresetScope::Full) {
+        bool full=scope==PresetScope::Full;
         auto row=[&](String id,auto& values) {
             auto* el=read?xml.getChildByName(id):xml.createNewChildElement(id);
             if(!el) return;
             int k=0;
             for(auto& v:values) {
-                auto key="v"+String(k++);
+                int index=k++;
+                if(!full && id.startsWith("strip")) {
+                    bool mix=index<EQ || (index>=Leak && index<=A4);
+                    if(mix!=(scope==PresetScope::Mix)) continue;
+                }
+                if(!full && id=="global" && index>=Pedal) continue;
+                auto key="v"+String(index);
                 if(read) v.set(float(el->getDoubleAttribute(key,v.initial)));
                 else el->setAttribute(key,double(v));
             }
         };
-        row("global",global); row("map",note); row("user",saved);
-        for(int i=0;i<Pieces;++i) {
-            row("drum"+String(i),drum[i]);
-            auto key="model"+String(i);
-            if(read) model[i]=xml.getIntAttribute(key); else xml.setAttribute(key,model[i].load());
+        if(full||scope==PresetScope::Kit) {
+            row("global",global);
+            if(full) {row("map",note);row("user",saved);}
+            for(int i=0;i<Pieces;++i) {
+                row("drum"+String(i),drum[i]);
+                auto key="model"+String(i);
+                if(read) model[i]=xml.getIntAttribute(key); else xml.setAttribute(key,model[i].load());
+            }
+            if(!full) return;
         }
-        if(read) for(auto& v:strip[15]) v.reset();
+        if(read&&full) for(auto& v:strip[15]) v.reset();
         for(int i=0;i<16;++i) row("strip"+String(i),strip[i]);
     }
 };

@@ -29,7 +29,7 @@
             }
             c[FactoryDSP].set(1);
         }
-        auto file=Impulse::captureFor(Impulse::captures(),plugin.getSampleRate(),preset.response);
+        auto file=Impulse::factoryResponse(engine.loader.path(),plugin.getSampleRate(),preset.response);
         auto current=engine.impulse().filename();
         if(!file.existsAsFile()&&File::isAbsolutePath(current))
             file=Impulse::captureFor(File(current).getParentDirectory(),plugin.getSampleRate(),preset.response);
@@ -76,8 +76,10 @@
         loadIR(file);
     }
     void pickIR(bool studio=false) {
-        auto folder=Impulse::captures();
-        picker=std::make_unique<FileChooser>(studio?"Select CB_IR1 - Studio - 44100 or 48000.wav":"Select impulse response",folder.isDirectory()?folder:engine.loader.path(),"*.wav");
+        auto folder=engine.loader.path();
+        for(auto& path:Impulse::folders(folder))
+            if(path.isDirectory()) {folder=path;break;}
+        picker=std::make_unique<FileChooser>(studio?"Select CB_IR1 - Studio - 44100 or 48000.wav":"Select impulse response",folder,"*.wav");
         picker->launchAsync(FileBrowserComponent::openMode|FileBrowserComponent::canSelectFiles,
             [safe=Component::SafePointer<Editor>(this),studio](const FileChooser& f){
                 if(safe&&f.getResult().existsAsFile()) {
@@ -148,7 +150,7 @@
             } else {
                 field(12,323,192,"Room size",master[Size]);field(221,323,192,"Damping",master[Damp]);
             }
-            button(g,{12,443,255,30},"Studio IR + 14 sends",[this]{studioReverb(Impulse::captureFor(Impulse::captures(),plugin.getSampleRate()));},false,13);
+            button(g,{12,443,255,30},"Studio IR + 14 sends",[this]{studioReverb(Impulse::factoryResponse(engine.loader.path(),plugin.getSampleRate()));},false,13);
             label(g,{278,443,344,30},"Replaces send levels, taps and reverb return",12);
             label(g,{12,486,610,33},"Reverb sends   >   Pre-delay   >   "+mode+(modelled?"   >   Master out":"   >   Master inserts"),14);
             return;

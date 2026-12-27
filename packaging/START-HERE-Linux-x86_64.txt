@@ -1,0 +1,22 @@
+﻿CBdrums 0.1.6  |  Linux x86_64  |  English / Русский
+
+ENGLISH — Installation
+
+1. Extract the whole ZIP to a permanent location. Keep Library and
+   Impulse Responses together. The plug-in reads both folders in place.
+2. Close your DAW. Open a terminal in Linux-x86_64 and run without sudo
+   sh ./CBdrums-0.1.6-Linux-x86_64.run
+3. Add CBdrums as a VST3 instrument. Click Select library folder in the
+   bottom right and select Library. Wait for loading to finish and click
+   a drum in Kit Select. If you move the folders, select Library again.
+
+
+РУССКИЙ — Установка
+
+1. Распакуйте весь ZIP в постоянную папку. Оставьте Library и Impulse
+   Responses рядом. Плагин читает сэмплы и файлы реверберации на месте.
+2. Закройте DAW. Откройте терминал в папке Linux-x86_64 и выполните без sudo
+   sh ./CBdrums-0.1.6-Linux-x86_64.run
+3. Добавьте CBdrums как VST3-инструмент. Нажмите Select library folder
+   внизу справа и выберите Library. Дождитесь загрузки и нажмите на барабан
+   во вкладке Kit Select. Если переместите папки, выберите Library заново.

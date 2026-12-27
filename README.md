@@ -6,8 +6,11 @@
 
 A VST3 instrument for MIDI drums. Start with one of seven kits, dial in the attack with the close mics, then bring up **Near Room** and **Far Room** for depth.
 
-> **[↓ Download CBdrums 0.1.4](https://cbdrums.94.140.224.220.sslip.io/)** · Prebuilt plugin via torrent or magnet  
-> Bring your own compatible NCW samples. Samples and reverb impulses are separate from the code.
+> **[↓ Download CBdrums 0.1.6](https://cbdrums.94.140.224.220.sslip.io/)** · Windows and Linux ZIP
+
+**Windows x64** — extract the entire ZIP, close your DAW and run the EXE in `Windows-x64`. Allow 4.1 GB of free space. Setup installs the VST3, samples and reverb files. Add CBdrums to a track. Uninstalling from Windows Settings removes the plug-in and installed sounds and keeps your projects and presets.
+
+**Linux x86_64** — keep `Library` and `Impulse Responses` together, run `sh ./CBdrums-0.1.6-Linux-x86_64.run` from `Linux-x86_64` and select `Library` in the plug-in.
 
 ## ♥ Inside the kit
 
@@ -28,11 +31,11 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target CBdrums_VST3
 ```
 
-## ♥ First hit
+## ♥ Using your own build
 
 1. Copy the complete `CBdrums.vst3` bundle from `build/CBdrums_artefacts/Release/VST3/` to your VST3 folder. On Linux use `~/.vst3/`.
-2. Rescan plug-ins in REAPER and add **CBdrums** to a track.
-3. Choose **Select library folder** and wait for loading to finish. Check **Keymap** against your MIDI part.
+2. Rescan plug-ins in your DAW and add **CBdrums** to a track.
+3. If prompted, choose **Select library folder** and wait for loading to finish. Check **Keymap** against your MIDI part.
 
 For custom layouts, place `cbdrums.tsv` at the library root. Use one row per microphone recording, with tab-separated fields in this order.
 

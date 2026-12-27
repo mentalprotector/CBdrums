@@ -5,16 +5,40 @@ namespace cbdrums {
 // engine on the worker, even when the host changes its sample rate.
 class Impulse final : private Thread {
 public:
-    static File captures() {
-        return File::getSpecialLocation(File::userMusicDirectory).getChildFile("CBdrums/Impulse Responses");
+    static File installedLibrary() {
+       #if JUCE_WINDOWS
+        return File::getSpecialLocation(File::globalApplicationsDirectory).getChildFile("CBdrums/Factory/Library");
+       #elif JUCE_MAC
+        return File::getSpecialLocation(File::userHomeDirectory).getChildFile("Music/Ballou Drums/Library");
+       #else
+        return {};
+       #endif
+    }
+    static Array<File> folders(File library) {
+        Array<File> paths;
+        if(library!=File()) {
+            paths.add(library.getSiblingFile("Impulse Responses"));
+            paths.add(library.getChildFile("Impulse Responses"));
+        }
+       #if JUCE_WINDOWS
+        paths.addIfNotAlreadyThere(installedLibrary().getSiblingFile("Impulse Responses"));
+       #endif
+        paths.add(File::getSpecialLocation(File::userMusicDirectory).getChildFile("CBdrums/Impulse Responses"));
+        return paths;
     }
     static String captureName(int hz,String profile) {return "CB_IR1 - "+profile+" - "+String(hz)+".wav";}
+    // The downloadable kit and older source builds use different file names.
+    static String bundledName(int hz,String profile) {
+        if(profile=="Studio") profile="GodCity";
+        if(profile=="Thump") profile="Thuddy Buddy";
+        if(profile=="Flat") profile="All Zero";
+        return "KB_IR1 - "+profile+" - "+String(hz)+".wav";
+    }
     static String profileOf(const String& file) {
-        if(File::isAbsolutePath(file)) {
-            auto name=File(file).getFileName();
-            for(auto profile:{"Studio","Heavy Metal","Thump","Flat"})
-                if(name==captureName(44100,profile)||name==captureName(48000,profile)) return profile;
-        }
+        auto name=file.replaceCharacter('\\','/').fromLastOccurrenceOf("/",false,false);
+        for(auto profile:{"Studio","Heavy Metal","Thump","Flat"})
+            if(name==captureName(44100,profile)||name==captureName(48000,profile)||
+               name==bundledName(44100,profile)||name==bundledName(48000,profile)) return profile;
         return {};
     }
     static bool isCapture(const String& file) {return profileOf(file).isNotEmpty();}
@@ -22,7 +46,24 @@ public:
         int hz=sr>=46050?48000:44100;
         auto preferred=folder.getChildFile(captureName(hz,profile));
         auto other=folder.getChildFile(captureName(hz==48000?44100:48000,profile));
-        return !preferred.existsAsFile()&&other.existsAsFile()?other:preferred;
+        if(preferred.existsAsFile()) return preferred;
+        if(other.existsAsFile()) return other;
+        auto bundled=folder.getChildFile(bundledName(hz,profile));
+        if(bundled.existsAsFile()) return bundled;
+        auto alternate=folder.getChildFile(bundledName(hz==48000?44100:48000,profile));
+        return alternate.existsAsFile()?alternate:preferred;
+    }
+    static File findResponse(File library,String name,double sr) {
+        auto paths=folders(library);
+        auto profile=profileOf(name);
+        for(auto& folder:paths) {
+            auto file=profile.isEmpty()?folder.getChildFile(name):captureFor(folder,sr,profile);
+            if(file.existsAsFile()) return file;
+        }
+        return paths[0].getChildFile(name);
+    }
+    static File factoryResponse(File library,double sr,String profile="Studio") {
+        return findResponse(library,captureName(sr>=46050?48000:44100,profile),sr);
     }
 private:
     using Convolver=dsp::Convolution;
@@ -40,7 +81,7 @@ private:
         notify();
     }
     std::unique_ptr<Convolver> build(String& file,double sr,double scale,bool automatic,int job) {
-        if(isCapture(file)) {
+        if(File::isAbsolutePath(file)&&isCapture(file)) {
             auto local=captureFor(File(file).getParentDirectory(),sr,profileOf(file));
             if(local.existsAsFile()) file=local.getFullPathName();
         }

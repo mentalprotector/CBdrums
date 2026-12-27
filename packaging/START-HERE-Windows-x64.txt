@@ -1,0 +1,42 @@
+﻿CBdrums 0.1.6  |  Windows x64  |  English / Русский
+
+ENGLISH — Installation
+
+1. Extract the entire ZIP. Close your DAW. Allow 4.1 GB of free space
+   on your system drive for the installation.
+2. Open Windows-x64 and run CBdrums-0.1.6-Windows-x64.exe.
+   Approve the Windows prompt. Setup installs the VST3 instrument,
+   the drum samples and the reverb files together.
+3. Add CBdrums to a track as a VST3 instrument. Wait for the samples
+   to load, then click a drum in Kit Select to hear it.
+   If CBdrums is missing from the list, rescan VST3 plug-ins in your DAW.
+
+After setup you can delete the ZIP and the extracted copy.
+If you previously selected another library, CBdrums keeps that choice.
+To switch, click the bottom-right library menu → Select library folder...
+and choose C:\Program Files\CBdrums\Factory\Library.
+
+To uninstall, close your DAW and remove CBdrums VST3 in Windows Settings
+→ Apps. This also removes the installed samples and reverb files.
+Your projects, presets and separate libraries are kept.
+
+
+РУССКИЙ — Установка
+
+1. Распакуйте весь ZIP. Закройте музыкальную программу (DAW).
+   Для установки нужно 4,1 ГБ свободного места на системном диске.
+2. Откройте папку Windows-x64 и запустите CBdrums-0.1.6-Windows-x64.exe.
+   Подтвердите запрос Windows. Установщик сам скопирует VST3-инструмент,
+   сэмплы барабанов и файлы реверберации.
+3. Добавьте CBdrums на дорожку как VST3-инструмент. Дождитесь загрузки
+   и нажмите на барабан во вкладке Kit Select, чтобы услышать звук.
+   Если CBdrums нет в списке, повторите поиск VST3-плагинов в DAW.
+
+После установки можно удалить ZIP и распакованную копию.
+Если раньше вы выбирали другую библиотеку, CBdrums сохранит этот выбор.
+Чтобы переключиться на установленную, откройте меню внизу справа →
+Select library folder... и выберите C:\Program Files\CBdrums\Factory\Library.
+
+Для удаления закройте DAW и удалите CBdrums VST3 через «Параметры» →
+«Приложения» в Windows. Установленные сэмплы и файлы реверберации
+тоже удалятся. Ваши проекты, пресеты и отдельные библиотеки сохранятся.
