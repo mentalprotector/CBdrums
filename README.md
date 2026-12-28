@@ -10,6 +10,8 @@ A VST3 instrument for MIDI drums. Start with one of seven kits, dial in the atta
 
 **0.1.10** · User interface refactoring.
 
+[<img src="screenshots/kit-select.png" alt="CBdrums · Kit Select" width="49%">](screenshots/kit-select.png) [<img src="screenshots/mixer.png" alt="CBdrums · Mixer" width="49%">](screenshots/mixer.png)
+
 **Windows x64** — extract the entire ZIP, close your DAW and run the EXE in `Windows-x64`. Allow 4.1 GB of free space. Setup installs the VST3, samples and reverb files. Add CBdrums to a track. Uninstalling from Windows Settings removes the plug-in and installed sounds and keeps your projects and presets.
 
 **Linux x86_64** — keep `Library` and `Impulse Responses` together, run `sh ./CBdrums-0.1.10-Linux-x86_64.run` from `Linux-x86_64` and select `Library` in the plug-in.

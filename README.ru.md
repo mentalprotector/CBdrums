@@ -10,6 +10,8 @@ VST3-инструмент для барабанных MIDI-партий. Выб�
 
 **0.1.10** · Рефакторинг интерфейса.
 
+[<img src="screenshots/kit-select.png" alt="CBdrums · Kit Select" width="49%">](screenshots/kit-select.png) [<img src="screenshots/mixer.png" alt="CBdrums · Mixer" width="49%">](screenshots/mixer.png)
+
 **Windows x64** — распакуйте весь ZIP, закройте DAW и запустите EXE из `Windows-x64`. Для установки нужно 4,1 ГБ. Установщик копирует VST3, сэмплы и файлы реверберации. Добавьте CBdrums на дорожку. Удаление через «Приложения» в Windows убирает плагин и установленные звуки, сохраняя ваши проекты и пресеты.
 
 **Linux x86_64** — оставьте папки `Library` и `Impulse Responses` рядом, выполните `sh ./CBdrums-0.1.10-Linux-x86_64.run` из `Linux-x86_64` и выберите `Library` в плагине.
