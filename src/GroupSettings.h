@@ -110,8 +110,10 @@ struct VelocityRange {
     VelocityRange(const Settings& s,int p,int input,int spread=-1) {
         auto& d=s.drum[p];
         centre=jlimit(1,127,roundToInt(127+(input-127)*d[Dynamics]+d[Gain]));
-        if(spread<0) spread=s.global[RandomVelocity]>.5f?roundToInt(float(d[VelocitySpread])):0;
-        low=std::max(1,centre-spread);high=std::min(127,centre+spread);
+        if(spread<0 && s.global[RandomVelocity]<=.5f) spread=0;
+        int down=spread<0?roundToInt(float(d[VelocitySpread])):spread;
+        int up=spread<0?roundToInt(float(d[VelocityUp])):spread;
+        low=std::max(1,centre-down);high=std::min(127,centre+up);
     }
 };
 }

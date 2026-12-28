@@ -31,12 +31,12 @@ for line in open(sys.argv[1], encoding="ascii"):
 if len(files) != 18773 or sum(p.endswith(".wav") for p in files) != 5:
     sys.exit("Expected 18,768 samples and five impulse responses")
 PY
-makensis -V2 "-DOUTPUT=$output/CBdrums-0.1.6-Windows-x64.exe" \
+makensis -V2 "-DOUTPUT=$output/CBdrums-0.1.10-Windows-x64.exe" \
     "-DBUNDLE=$(realpath "$windows")" "-DSOURCE=$stage/Source.tar.gz" "-DMANIFEST=$stage/factory.txt" packaging/windows.nsi
 fi
 cp -r 'build/CBdrums_artefacts/Release/VST3/CBdrums.vst3' "$stage/"
 cp "$stage/Source.tar.gz" "$stage/CBdrums.vst3/Contents/Resources/"
-linux="$output/CBdrums-0.1.6-Linux-x86_64.run"
+linux="$output/CBdrums-0.1.10-Linux-x86_64.run"
 cat packaging/linux.sh > "$stage/setup.run"
 tar -czf - -C "$stage" 'CBdrums.vst3' >> "$stage/setup.run"
 chmod +x "$stage/setup.run"

@@ -103,7 +103,8 @@
         auto x=[&](double ms){return 16+jlimit(0,604,roundToInt(ms*604/duration));};
         int left=x(w.start),right=x(end);
         g.setColour(ink);g.fillRect(16,190,604,170);
-        g.setColour(Colour(0xff493043));g.fillRect(left,190,std::max(0,right-left),170);
+        g.setColour(panel);g.fillRect(left,190,std::max(0,right-left),170);
+        g.setColour(cream.withAlpha(.25f));g.fillRect(16,275,604,1);
         for(int j=0;j<=4;++j) {
             int at=16+j*151;
             g.setColour(cream.withAlpha(.3f));g.drawVerticalLine(at,190,360);
@@ -117,9 +118,10 @@
             if(at>=left&&at<right) {
                 double ms=j*duration/604.;
                 double amp=(w.attack?jlimit(0.,1.,(ms-w.start)/w.attack):1.)*(w.release?jlimit(0.,1.,(end-ms)/w.release):1.);
-                g.setColour(paper);g.fillRect(at,273-roundToInt(80*amp),1,2);
+                g.setColour(gold);g.fillRect(at,273-roundToInt(80*amp),1,2);
             }
         }
+        g.setColour(gold);g.fillRect(left,190,1,170);g.fillRect(right,190,1,170);
         for(int i=0;i<4;++i) {
             int at=12+154*i;
             auto name=StringArray{"Start","End","Fade in","Fade out"}[i];
@@ -128,7 +130,7 @@
             v.set(float(array<double,4>{w.start,end,w.attack,w.release}[i]));
             label(g,{at,388,148,19},name,13);
             plate(g,{at,409,148,28},ink);
-            label(g,{at,409,148,28},String(float(v),2)+" ms",14);
+            number(g,{at,409,148,28},String(float(v),2)+" ms");
             param({at,409,148,28},v,name+" ms",604);
         }
         button(g,{12,450,180,29},linkedWave?"Edit all mics in take":"Edit selected mic",[this]{linkedWave=!linkedWave;},linkedWave);

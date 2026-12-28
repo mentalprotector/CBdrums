@@ -111,7 +111,8 @@
         auto field=[&](int x,int y,int width,String name,Param& v,bool log=false){
             label(g,{x,y,width,18},name,12,Justification::centred,cream);
             Box box{x,y+19,width,24};
-            plate(g,box,ink);label(g,box,String(float(v),v.hi>1000?0:2),13);
+            plate(g,box,ink);
+            number(g,box,valueText(v));
             param(box,v,name,log?-200:200);
         };
         factoryMenu(g);
@@ -129,7 +130,7 @@
             },ir.requested());
             auto file=ir.filename();
             String state=ir.status==3?"Unreadable or missing WAV (max 30 s)":ir.status==1?"Loading impulse...":file.fromLastOccurrenceOf("/",false,false).fromLastOccurrenceOf("\\",false,false);
-            label(g,{323,201,301,26},state,12);
+            label(g,{323,201,301,26},state,12,Justification::centred,ir.status==3?gold:paper);
             field(12,252,192,"Pre-delay ms",master[Delay]);
             field(221,252,192,"Width",master[Width]);
             field(430,252,192,"Return level",master[Send]);
@@ -145,7 +146,7 @@
                         master[Delay].set(12.9f);master[IRSize].set(66.1f);master[IRHigh].set(74);
                         master[IRLow].set(15600);master[IRAuto].set(1);refreshIR();
                     });
-                    label(g,{278,397,344,28},"12.9 ms   /   66.1%   /   74 Hz – 15.6 kHz   /   Auto",12);
+                    label(g,{278,397,344,28},String::fromUTF8("12.9 ms   /   66.1%   /   74 Hz – 15.6 kHz   /   Auto"),12);
                 }
             } else {
                 field(12,323,192,"Room size",master[Size]);field(221,323,192,"Damping",master[Damp]);
@@ -158,12 +159,12 @@
         String order=bus==14&&c[Order]>.5f?"Comp   >   HP + EQ":"HP + EQ   >   Comp";
         order+="   >   Saturation";
         if(mic&&modelled) order="Pan   >   "+order;
-        if(mic) order+=String(modelled?"   >   Aux 1–4   >   ":"   >   Pan   >   Aux 1–4   >   ")+String(c[PreSend]>.5f?"Sends   >   Fader":"Fader   >   Sends")+"   >   "+output(int(c[Route]));
+        if(mic) order+=String(modelled?String::fromUTF8("   >   Aux 1–4   >   "):String::fromUTF8("   >   Pan   >   Aux 1–4   >   "))+String(c[PreSend]>.5f?"Sends   >   Fader":"Fader   >   Sends")+"   >   "+output(int(c[Route]));
         else order+=bus==14?"   >   Tape   >   Master out":"   >   Return   >   Master inserts";
         label(g,{12,145,610,27},order,13,Justification::centred,pink);
         int mode=roundToInt(float(c[HPMode]));
         StringArray modes{"HP with EQ","HP bypass","HP 12 dB/oct","HP 24 dB/oct"};
-        button(g,{12,184,110,24},modes[mode],[this,c,modes,mode]{menu(modes,mode,[c](int n){c[HPMode].set(float(n));});});
+        button(g,{12,184,110,24},modes[mode]+"   v",[this,c,modes,mode]{menu(modes,mode,[c](int n){c[HPMode].set(float(n));});});
         field(12,217,110,"HP Hz",c[HP],true);
         toggle(g,{12,275,110,24},"EQ",c[EQ]);
         for(int i=0;i<4;++i) {
@@ -186,9 +187,9 @@
             toggle(g,{136,456,110,26},"Reverb",c[Verb]);field(254,437,110,"Send",c[Send]);
             toggle(g,{374,456,110,26},"Parallel",c[Parallel]);field(494,437,128,"Send",c[ParallelSend]);
             if(modelled) field(12,490,110,"Bus trim dB",c[BusTrim]);
-            else label(g,{12,511,195,23},"Aux 1–4   /   Pre-fader outputs",12,Justification::centredLeft);
+            else label(g,{12,511,195,23},String::fromUTF8("Aux 1–4   /   Pre-fader outputs"),12,Justification::centredLeft);
             bool sources=modelled&&bus>=11&&showSources;
-            if(modelled&&bus>=11) button(g,{128,509,77,25},sources?"Input dB":"Aux 1–4",[this]{showSources=!showSources;});
+            if(modelled&&bus>=11) button(g,{128,509,77,25},sources?"Input dB":String::fromUTF8("Aux 1–4"),[this]{showSources=!showSources;});
             for(int i=0;i<4;++i) field(211+i*104,492,99,sources?StringArray{"Kick","Snare","Toms","Cymbals"}[i]:"Aux "+String(i+1),c[(sources?SourceDB:Aux)+i]);
         } else if(bus==14) {
             if(modelled) field(494,438,128,"Main trim dB",c[BusTrim]);

@@ -37,7 +37,7 @@ constexpr int N = int(std::size(arts));
 inline int firstArt(int p) { for(int i=0;i<N;++i) if(arts[i].piece==p) return i; return 0; }
 inline bool closeMic(int p,int m) { return m<11 && (p==Kick ? m<=2 : p==Snare ? m==3||m==4 : m==mainMic[p]); }
 inline int group(int p) { return p<2?p:p<Hats?2:3; }
-enum Drum { Close, Room, Bleed, Pitch, Dynamics, Gain, VelocitySpread, PitchSpread, DrumCount };
+enum Drum { Close, Room, Bleed, Pitch, Dynamics, Gain, VelocitySpread, PitchSpread, VelocityUp, DrumCount };
 enum Strip { Pan, PanR, Level, Solo, Mute, Invert, Route,
     EQ, HP, Freq, F2,F3,F4, Boost,B2,B3,B4, Q,Q2,Q3,Q4, BellLo,BellHi,
     Comp, Input, Attack, Release, Output, Mix, Ratio,
@@ -45,7 +45,7 @@ enum Strip { Pan, PanR, Level, Solo, Mute, Invert, Route,
     Leak,L2,L3,L4, Aux,A2,A3,A4, Order,Tape,Heat,Warmth,Size,Damp,Width,Delay,
     HPMode,PreSend,Parallel,ParallelSend,IRSize,IRAuto,IRHigh,IRLow,
     FactoryDSP,BusTrim,TapeInput,SourceDB,SnareDB,TomDB,CymbalDB,StripCount };
-enum Global { Full, RandomPitch, RandomVelocity, Pedal, Low, Mid, High, GlobalCount };
+enum Global { Full, RandomPitch, RandomVelocity, Pedal, Low, Mid, High, Sticking, SpeedThreshold, LeadRight, HandImbalance, ToneVariation, VolumeComp, Fatigue, DynamicSticking, GlobalCount };
 struct Param {
     std::atomic<float> value{0};
     float initial=0, lo=0, hi=1;
@@ -59,14 +59,20 @@ struct Settings {
     Param drum[Pieces][DrumCount], strip[16][StripCount], global[GlobalCount], note[N], saved[N];
     std::atomic<int> model[Pieces]{}; // 0 auto, -1 none, otherwise stable model ID
     std::atomic<int> learn{-1}, cc{-1}, audition{-1};
-    std::atomic<float> meter[14]{};
+    // Audio writes block maxima, the editor consumes them at its refresh rate.
+    std::atomic<float> meter[16]{},gainReduction[15]{};
     Settings() {
         for(int i=0;i<N;++i) { note[i].init(arts[i].note,0,127); saved[i].init(arts[i].note,0,127); }
+        global[DynamicSticking].init(0); global[Sticking].init(0); global[SpeedThreshold].init(180,80,250);
+        global[LeadRight].init(1); global[HandImbalance].init(9,0,32);
+        global[ToneVariation].init(45,0,100); global[VolumeComp].init(75,0,100);
+        global[Fatigue].init(6,0,24);
         global[Full].init(1); global[Pedal].init(1);
         for(int i=0;i<3;++i) global[Low+i].init(50+i*25,1,126);
         for(int p=0;p<Pieces;++p) {
             auto& d=drum[p];
             d[VelocitySpread].init(p>=Hats?20.f:4.f,0,64);
+            d[VelocityUp].init(d[VelocitySpread].initial,0,64);
             d[PitchSpread].init(12,0,100);
             for(int i=0;i<3;++i) d[i].init(1);
             d[Pitch].init(0,-12,12); d[Dynamics].init(1); d[Gain].init(0,-64,64);
@@ -105,7 +111,7 @@ struct Settings {
                     bool mix=index<EQ || (index>=Leak && index<=A4);
                     if(mix!=(scope==PresetScope::Mix)) continue;
                 }
-                if(!full && id=="global" && index>=Pedal) continue;
+                if(!full && id=="global" && index>=Pedal && index<=High) continue;
                 auto key="v"+String(index);
                 if(read) v.set(float(el->getDoubleAttribute(key,v.initial)));
                 else el->setAttribute(key,double(v));
@@ -115,7 +121,13 @@ struct Settings {
             row("global",global);
             if(full) {row("map",note);row("user",saved);}
             for(int i=0;i<Pieces;++i) {
-                row("drum"+String(i),drum[i]);
+                auto id="drum"+String(i);
+                row(id,drum[i]);
+                if(read) {
+                    auto* el=xml.getChildByName(id);
+                    if(!el||!el->hasAttribute("v"+String(VelocityUp)))
+                        drum[i][VelocityUp].set(drum[i][VelocitySpread]);
+                }
                 auto key="model"+String(i);
                 if(read) model[i]=xml.getIntAttribute(key); else xml.setAttribute(key,model[i].load());
             }

@@ -76,7 +76,13 @@
             if(!stored) return false;
             for(int i=0;i<row->getNumAttributes();++i) {
                 auto key=row->getAttributeName(i);
-                if(!stored->hasAttribute(key)||!std::isfinite(stored->getDoubleAttribute(key))) return false;
+                if(!stored->hasAttribute(key)) {
+                    // Presets through 0.1.6 have one velocity spread and no sticking controls.
+                    if(row->hasTagName("global") && key.getTrailingIntValue()>=Sticking) continue;
+                    if(row->getTagName().startsWith("drum") && key=="v"+String(VelocityUp)) continue;
+                    return false;
+                }
+                if(!std::isfinite(stored->getDoubleAttribute(key))) return false;
             }
         }
         return (kind!=Scope::Full&&kind!=Scope::FX)||(xml.hasAttribute("ir")&&xml.hasAttribute("convolution"));

@@ -6,18 +6,20 @@
 
 A VST3 instrument for MIDI drums. Start with one of seven kits, dial in the attack with the close mics, then bring up **Near Room** and **Far Room** for depth.
 
-> **[↓ Download CBdrums 0.1.6](https://cbdrums.94.140.224.220.sslip.io/)** · Windows and Linux ZIP
+> **[↓ Download CBdrums 0.1.10](https://cbdrums.94.140.224.220.sslip.io/)** · Windows and Linux ZIP
+
+Set the zoom from 100% to 200% in the top right corner. The mixer now shows the EQ curve, compressor gain reduction and colour-coded channels. The stereo master meter stays visible across all eight tabs.
 
 **Windows x64** — extract the entire ZIP, close your DAW and run the EXE in `Windows-x64`. Allow 4.1 GB of free space. Setup installs the VST3, samples and reverb files. Add CBdrums to a track. Uninstalling from Windows Settings removes the plug-in and installed sounds and keeps your projects and presets.
 
-**Linux x86_64** — keep `Library` and `Impulse Responses` together, run `sh ./CBdrums-0.1.6-Linux-x86_64.run` from `Linux-x86_64` and select `Library` in the plug-in.
+**Linux x86_64** — keep `Library` and `Impulse Responses` together, run `sh ./CBdrums-0.1.10-Linux-x86_64.run` from `Linux-x86_64` and select `Library` in the plug-in.
 
 ## ♥ Inside the kit
 
 | Tab | What you can do |
 | --- | --- |
 | Kit Select | Swap drums and cymbals across 13 kit pieces. |
-| Humanize | Set velocity and pitch variation for each piece. |
+| Humanize | Set separate lower and upper velocity offsets and pitch variation. Choose Dynamic, Raw or Hardcore in Sticking Humanize for fast snare and tom rolls. |
 | Mixer | Balance 14 microphone channels or route them to your DAW. |
 | Bus FX | Shape the sound with EQ, compression, saturation and reverb. |
 | Keymap · Groups · Mapping · Wave | Assign MIDI notes, edit velocity layers and adjust sample playback. |

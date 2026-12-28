@@ -9,7 +9,7 @@ public:
        #if JUCE_WINDOWS
         return File::getSpecialLocation(File::globalApplicationsDirectory).getChildFile("CBdrums/Factory/Library");
        #elif JUCE_MAC
-        return File::getSpecialLocation(File::userHomeDirectory).getChildFile("Music/Ballou Drums/Library");
+        return File::getSpecialLocation(File::userHomeDirectory).getChildFile("Music/CBdrums/Library");
        #else
         return {};
        #endif

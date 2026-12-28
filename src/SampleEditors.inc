@@ -93,7 +93,7 @@
             linkGroups({h.art,h.model},h.mask);tab=4;zone=-1;
         });
         label(g,{100,542,525,21},String(names[arts[h.art].piece])+"   /   "+arts[h.art].name+"     V"+String(h.layer)
-              +"     Take "+take+"     "+String(h.files)+" recordings     "+String(h.input)+" → "+String(h.velocity),13,Justification::centredLeft,pink);
+              +"     Take "+take+"     "+String(h.files)+" recordings     "+String(h.input)+String::fromUTF8(" → ")+String(h.velocity),13,Justification::centredLeft,pink);
         label(g,{100,564,525,20},micList(h.mask),12,Justification::centredLeft);
     }
     void editSelection(int id,int value) {
@@ -135,8 +135,8 @@
         label(g,{10,430,92,27},String(int(selected.size()))+" selected",12);
         for(int i=0;i<2;++i) {
             int v=common[i];
-            button(g,{105+i*85,430,80,27},String(i?"Solo":"Enabled")+(v<0?" • mixed":v?" • on":" • off"),
-                   [this,i,v]{editSelection(i,v!=1);},v==1);
+            button(g,{105+i*85,430,80,27},String(i?"Solo":"Enabled")+(v<0?String::fromUTF8(" • mixed"):v?String::fromUTF8(" • on"):String::fromUTF8(" • off")),
+                   [this,i,v]{editSelection(i,v!=1);},v==1,12,i?gold:pink);
         }
         button(g,{277,430,92,27},"Clear all solos",[this]{engine.groups.change([](Edits& e){for(auto& x:e)x.second.solo=0;});});
         button(g,{375,430,117,27},"Reset selected",[this]{editSelection(5,0);});
@@ -145,7 +145,7 @@
         label(g,{12,463,610,23},"Shared by all mics of each selected model and articulation",12,Justification::centredLeft,cream);
         for(int i=2;i<=4;++i) {
             StringArray options;
-            if(i==2) options={"Auto","Cycle","Shuffle • no repeat"};
+            if(i==2) options={"Auto","Cycle",String::fromUTF8("Shuffle • no repeat")};
             else if(i==3) options={"1","2","3","4","6","8","12","16","24","32","48","64","96","128"};
             else options={"1","2","4","8","12","16","24","32","50","80","100","150","250","500"};
             int v=common[i],current=i==2?v:options.indexOf(String(v));
@@ -172,13 +172,13 @@
         for(int i=0;i<4;++i) {
             auto list=options[i];list.sortNatural();
             list.insert(0,StringArray{"All pieces","All models","All articulations","All mics"}[i]);
-            button(g,{10+155*i,139,150,25},filters[i].isEmpty()?list[0]:filters[i],[this,i,list]{
+            button(g,{10+155*i,139,150,25},(filters[i].isEmpty()?list[0]:filters[i])+"   v",[this,i,list]{
                 menu(list,filters[i].isEmpty()?0:list.indexOf(filters[i]),[this,i,list](int n){filters[i]=n?list[n]:String();offset=0;});
-            });
+            },filters[i].isNotEmpty());
         }
         int count=int(visible.size());
         offset=jlimit(0,std::max(0,count-9),offset);
-        label(g,{10,168,300,22},count?String(offset+1)+"–"+String(std::min(count,offset+9))+" of "+String(count)+" groups":"No matches",12,Justification::centredLeft);
+        label(g,{10,168,300,22},count?String(offset+1)+String::fromUTF8("–")+String(std::min(count,offset+9))+" of "+String(count)+" groups":"No matches",12,Justification::centredLeft);
         for(int i=0;i<2;++i) button(g,{317+39*i,169,35,20},i?">":"<",[this,i]{offset+=i?9:-9;});
         for(int i=0;i<9&&offset+i<count;++i) {
             auto row=visible[offset+i];auto& item=inventory.at(row);
@@ -186,8 +186,8 @@
             auto& v=edits.lookup(key);
             int y=193+i*25;
             bool on=selected.count(row)!=0;
-            g.setColour(on?Colour(0xff8f183d):i%2?ink:Colour(0xff392e39));g.fillRect(10,y,385,24);
-            button(g,{12,y+2,20,20},on?"✓":"+",[this,row]{
+            g.setColour(on?selectedPanel:i%2?ink:panel);g.fillRect(10,y,385,24);
+            button(g,{12,y+2,20,20},on?String::fromUTF8("✓"):"+",[this,row]{
                 if(!selected.erase(row)) selected.insert(row);
                 if(!selected.empty()) focusRow=selected.count(row)?row:*selected.begin();
                 if(!selected.empty()) {mapArt=focusRow.first.first;piece=arts[mapArt].piece;}
@@ -197,7 +197,7 @@
             label(g,{180,y,105,24},arts[a].name,11,Justification::centredLeft);
             String state=(v.disabled&bit)?"Off":(v.solo&bit)?"Solo":"";
             if(h.art==a&&h.model==key.second&&(h.mask&bit)) state+=" Hit";
-            label(g,{285,y,52,24},state,11);
+            label(g,{285,y,52,24},state,11,Justification::centred,(v.solo&bit)?gold:paper);
             label(g,{337,y,56,24},String(item.loaded)+"/"+String(item.files),11);
             bind({34,y,361,24},[this,row]{
                 selected={row};focusRow=row;mapArt=row.first.first;piece=arts[mapArt].piece;zone=-1;zoneOffset=detailOffset=0;
@@ -258,11 +258,11 @@
         auto key=bank->key(mapArt);
         auto& layers=bank->sound[mapArt];
         auto& choices=bank->cat->choices[p];
-        button(g,{10,108,124,27},names[p],[this,p]{
+        button(g,{10,108,124,27},String(names[p])+"   v",[this,p]{
             StringArray list;for(auto name:names) list.add(name);
             menu(list,p,[this](int n){selectArt(firstArt(n));});
         });
-        button(g,{140,108,154,27},arts[mapArt].name,[this,p]{
+        button(g,{140,108,154,27},String(arts[mapArt].name)+"   v",[this,p]{
             StringArray list;for(auto& a:arts) if(a.piece==p) list.add(a.name);
             menu(list,mapArt-firstArt(p),[this,p](int n){selectArt(firstArt(p)+n);});
         });
@@ -294,8 +294,8 @@
               +"    Centre "+String(range.centre),13);
         StringArray possible;
         for(int i=zones.index(range.low);i<=zones.index(range.high);++i) possible.add("V"+String(layers[i].number));
-        String spread=s.global[RandomVelocity]>.5f?"±"+String(roundToInt(float(s.drum[p][VelocitySpread]))):String("off");
-        label(g,{10,178,616,24},"Humanize "+spread+"      "+String(range.low)+"–"+String(range.high)+"      "+possible.joinIntoString("   ")
+        String spread=s.global[RandomVelocity]>.5f?"-"+String(roundToInt(float(s.drum[p][VelocitySpread])))+" / +"+String(roundToInt(float(s.drum[p][VelocityUp]))):String("off");
+        label(g,{10,178,616,24},"Humanize "+spread+"      "+String(range.low)+String::fromUTF8("–")+String(range.high)+"      "+possible.joinIntoString("   ")
               +(live?"       Played "+String(h.velocity)+"  /  V"+String(h.layer):String("       Preview")),14,Justification::centred,pink);
         auto x=[](int edge){return 16+roundToInt(edge*604.f/127);};
         for(int v:{1,16,32,48,64,80,96,112,127})
@@ -310,10 +310,11 @@
             if(i+1<n&&(nearest<0||std::abs(zones.end(i)+1-range.centre)<std::abs(zones.end(nearest)+1-range.centre))) nearest=i;
         }
         g.setColour(pink);g.fillRect(x(range.low-1),268,x(range.high)-x(range.low-1),5);
-        g.setColour(Colours::white);g.fillRect(x(range.centre-1)+1,264,2,13);
+        g.setColour(gold);g.fillRect(x(range.centre-1)+1,264,2,13);
         for(int i=0;i<n-1;++i) {
             int at=x(zones.end(i));
             g.setColour(ink);g.fillRect(at-2,223,4,43);
+            g.setColour(handle==i?gold:cream);g.fillRect(at-1,235,2,20);
             bind({at-4,222,9,45},[this,i,key]{handle=i;dragKey=key;chooseZone(i);});
         }
         String hint="Single layer";
@@ -323,14 +324,14 @@
                 VelocityRange test(s,p,v,4);
                 if(test.low<threshold&&test.high>=threshold) {if(!lo) lo=v;hi=v;}
             }
-            hint="Nearest threshold   "+String(threshold)+"      /      With ±4   "+(lo?"inputs "+String(lo)+"–"+String(hi):String("no crossing"));
+            hint="Nearest threshold   "+String(threshold)+String::fromUTF8("      /      With ±4   ")+(lo?"inputs "+String(lo)+String::fromUTF8("–")+String(hi):String("no crossing"));
         }
         label(g,{10,278,616,25},hint,13);
         label(g,{12,304,378,21},"LAYER                VELOCITY                 NEXT START",11,Justification::centredLeft,cream);
         zoneOffset=jlimit(0,std::max(0,n-9),zoneOffset);
         for(int i=zoneOffset;i<std::min(n,zoneOffset+9);++i) {
             int y=326+(i-zoneOffset)*23;
-            button(g,{12,y,193,21},"V"+String(layers[i].number)+"          "+String(zones.end(i-1)+1)+" – "+String(zones.end(i)),
+            button(g,{12,y,193,21},"V"+String(layers[i].number)+"          "+String(zones.end(i-1)+1)+String::fromUTF8(" – ")+String(zones.end(i)),
                    [this,i]{chooseZone(i);},i==zone,12);
             if(i==n-1) continue;
             label(g,{242,y,60,21},String(zones.end(i)+1),13);
@@ -360,7 +361,7 @@
     }
     void sampleEditors(Graphics& g) {
         if(!bank||!bank->cat) {
-            String message=engine.loader.busy()?"Loading library…":"Select a library folder below";
+            String message=engine.loader.busy()?String::fromUTF8("Loading library…"):"Select a library folder below";
             if(bank&&!engine.loader.busy()) message=bank->error;
             label(g,{10,220,616,70},message,16);return;
         }

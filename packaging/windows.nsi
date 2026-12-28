@@ -102,7 +102,7 @@ Section "CBdrums"
   SetOutPath "$PROGRAMFILES64\CBdrums"
   WriteUninstaller "$OUTDIR\Uninstall.exe"
   WriteRegStr HKLM "${KEY}" "DisplayName" "CBdrums VST3"
-  WriteRegStr HKLM "${KEY}" "DisplayVersion" "0.1.6"
+  WriteRegStr HKLM "${KEY}" "DisplayVersion" "0.1.10"
   WriteRegStr HKLM "${KEY}" "UninstallString" '"$OUTDIR\Uninstall.exe"'
   WriteRegDWORD HKLM "${KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${KEY}" "NoRepair" 1
