@@ -24,6 +24,18 @@ Set the zoom from 100% to 200% in the top right corner. The mixer now shows the 
 | Bus FX | Shape the sound with EQ, compression, saturation and reverb. |
 | Keymap · Groups · Mapping · Wave | Assign MIDI notes, edit velocity layers and adjust sample playback. |
 
+## 0.1.9 · Performance & Engine Improvements
+
+- Reduced memory usage by up to 23% with lossless PCM packing.
+- Reduced peak memory usage when switching drum models.
+- Optimized DSP coefficient caching across all 16 mixer channels.
+- Refactored the playback engine, sample storage and effects processing.
+- Preserved audio fidelity, dynamics, transients and sample tails.
+- Verified bit-identical audio output in regression tests.
+- Preserved the existing VST3 plugin ID.
+
+Memory benchmarks were performed on Linux with a fully loaded drum kit. Actual savings may vary depending on kit configuration.
+
 ## ♥ Build
 
 Install CMake 3.22+, a C++20 compiler, Rust with Cargo and the [JUCE platform dependencies](https://github.com/juce-framework/JUCE/blob/8.0.6/docs/Linux%20Dependencies.md). CMake fetches JUCE 8.0.6 if JUCE 8 is unavailable locally.
