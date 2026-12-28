@@ -8,7 +8,7 @@ A VST3 instrument for MIDI drums. Start with one of seven kits, dial in the atta
 
 > **[↓ Download CBdrums 0.1.10](https://cbdrums.94.140.224.220.sslip.io/)** · Windows and Linux ZIP
 
-Set the zoom from 100% to 200% in the top right corner. The mixer now shows the EQ curve, compressor gain reduction and colour-coded channels. The stereo master meter stays visible across all eight tabs.
+**0.1.10** · User interface refactoring.
 
 **Windows x64** — extract the entire ZIP, close your DAW and run the EXE in `Windows-x64`. Allow 4.1 GB of free space. Setup installs the VST3, samples and reverb files. Add CBdrums to a track. Uninstalling from Windows Settings removes the plug-in and installed sounds and keeps your projects and presets.
 
